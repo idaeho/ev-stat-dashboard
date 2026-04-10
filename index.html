@@ -567,9 +567,15 @@ body{font-family:'Pretendard',-apple-system,'Noto Sans KR',sans-serif;background
         <h3>자동 시각화</h3>
         <div class="chart-type-bar" id="olap-chart-type-bar">
           <button class="chart-type-btn active" data-chart-type="bar" onclick="switchOlapChartType('bar',this)">Bar</button>
+          <button class="chart-type-btn" data-chart-type="barline" onclick="switchOlapChartType('barline',this)">Bar+Line</button>
           <button class="chart-type-btn" data-chart-type="pie" onclick="switchOlapChartType('pie',this)">Pie</button>
           <button class="chart-type-btn" data-chart-type="line" onclick="switchOlapChartType('line',this)">Line</button>
+          <button class="chart-type-btn" data-chart-type="areastack" onclick="switchOlapChartType('areastack',this)">Area</button>
           <button class="chart-type-btn" data-chart-type="treemap" onclick="switchOlapChartType('treemap',this)">Treemap</button>
+          <button class="chart-type-btn" data-chart-type="radar" onclick="switchOlapChartType('radar',this)">Radar</button>
+          <button class="chart-type-btn" data-chart-type="sankey" onclick="switchOlapChartType('sankey',this)">Sankey</button>
+          <button class="chart-type-btn" data-chart-type="waterfall" onclick="switchOlapChartType('waterfall',this)">Waterfall</button>
+          <button class="chart-type-btn" data-chart-type="gauge" onclick="switchOlapChartType('gauge',this)">Gauge</button>
         </div>
       </div>
       <div class="chart-area" id="chart-olap-result" style="height:400px;"></div>
@@ -1187,40 +1193,40 @@ const GALLERY_PRESETS = [
         id: 1, icon: '\u{1F5FA}\uFE0F', iconBg: 'rgba(59,130,246,0.15)',
         title: '\uC2DC\uB3C4\uBCC4 \uCDA9\uC804\uAE30 \uBD84\uD3EC',
         desc: '17\uAC1C \uC2DC\uB3C4\uC758 \uCDA9\uC804\uAE30 \uCD1D\uACC4, \uAE09\uC18D, \uC644\uC18D \uD604\uD669\uC744 \uD55C\uB208\uC5D0 \uBE44\uAD50',
-        tags: [{text:'\uC9C0\uC5ED\uBCC4', color:'#3b82f6'}, {text:'Bar', color:'#10b981'}],
+        tags: [{text:'\uC9C0\uC5ED\uBCC4', color:'#3b82f6'}, {text:'\uC9C0\uB3C4\uBD84\uD3EC', color:'#06b6d4'}],
         dataset: 'region_charger', dataKey: 'regions',
         dims: ['\uC9C0\uC5ED'], measures: [{col:'\uCDA9\uC804\uAE30_\uCD1D\uACC4', agg:'SUM'}, {col:'\uAE09\uC18D_\uC18C\uACC4', agg:'SUM'}, {col:'\uC644\uC18D', agg:'SUM'}],
-        chartType: 'bar', sort: {col:'\uCDA9\uC804\uAE30_\uCD1D\uACC4', dir:'desc'},
+        chartType: 'map', sort: {col:'\uCDA9\uC804\uAE30_\uCD1D\uACC4', dir:'desc'},
         filter: function(row) { return row['\uC9C0\uC5ED'] !== '\uACC4'; }
     },
     {
         id: 2, icon: '\u26A1', iconBg: 'rgba(245,158,11,0.15)',
         title: '\uC804\uAE30\uCC28 vs \uCDA9\uC804\uAE30 \uBCF4\uAE09\uBE44',
         desc: '\uC9C0\uC5ED\uBCC4 \uC804\uAE30\uCC28 \uB300\uBE44 \uCDA9\uC804\uAE30 \uBCF4\uAE09 \uBE44\uC728 \u2014 \uC81C\uC8FC(6.2)\uAC00 \uAC00\uC7A5 \uBD80\uC871',
-        tags: [{text:'\uBCF4\uAE09\uBE44', color:'#f59e0b'}, {text:'Bar', color:'#8b5cf6'}],
+        tags: [{text:'\uBCF4\uAE09\uBE44', color:'#f59e0b'}, {text:'Bar+Line', color:'#8b5cf6'}],
         dataset: 'region_charger', dataKey: 'regions',
         dims: ['\uC9C0\uC5ED'], measures: [{col:'\uC804\uAE30\uCC28', agg:'SUM'}, {col:'\uBCF4\uAE09\uBE44', agg:'SUM'}],
-        chartType: 'bar', sort: {col:'\uBCF4\uAE09\uBE44', dir:'desc'},
+        chartType: 'barline', sort: {col:'\uBCF4\uAE09\uBE44', dir:'desc'},
         filter: function(row) { return row['\uC9C0\uC5ED'] !== '\uACC4'; }
     },
     {
         id: 3, icon: '\u{1F3E2}', iconBg: 'rgba(139,92,246,0.15)',
         title: '\uC2DC\uC124\uC720\uD615\uBCC4 \uCDA9\uC804\uC18C \uBD84\uD3EC',
         desc: '\uC8FC\uCC28\uC2DC\uC124, \uACF5\uACF5\uC2DC\uC124, \uC0C1\uC5C5\uC2DC\uC124 \uB4F1 \uC720\uD615\uBCC4 \uCDA9\uC804\uC18C \uD604\uD669',
-        tags: [{text:'\uC2DC\uC124\uC720\uD615', color:'#8b5cf6'}, {text:'Pie', color:'#ec4899'}],
+        tags: [{text:'\uC2DC\uC124\uC720\uD615', color:'#8b5cf6'}, {text:'Sunburst', color:'#ec4899'}],
         dataset: 'region_facility', dataKey: 'regions',
         dims: ['\uC9C0\uC5ED'], measures: [{col:'\uD569\uACC4', agg:'SUM'}, {col:'\uC8FC\uCC28\uC2DC\uC124', agg:'SUM'}, {col:'\uACF5\uACF5\uC2DC\uC124', agg:'SUM'}, {col:'\uC0C1\uC5C5\uC2DC\uC124', agg:'SUM'}],
-        chartType: 'pie', sort: {col:'\uD569\uACC4', dir:'desc'},
+        chartType: 'sunburst', sort: {col:'\uD569\uACC4', dir:'desc'},
         filter: function(row) { return row['\uC9C0\uC5ED'] !== '\uD569\uACC4' && row.region_short !== '\uD569\uACC4'; }
     },
     {
         id: 4, icon: '\u{1F4CA}', iconBg: 'rgba(16,185,129,0.15)',
         title: '\uCDA9\uC804\uAE30 \uC6D4\uAC04 \uC99D\uAC10 Top 20',
         desc: '\uC774\uBC88 \uB2EC \uCDA9\uC804\uAE30\uAC00 \uAC00\uC7A5 \uB9CE\uC774 \uB298\uC5B4\uB09C/\uC904\uC5B4\uB4E0 \uC0AC\uC5C5\uC790',
-        tags: [{text:'\uC99D\uAC10', color:'#10b981'}, {text:'Diverging', color:'#ef4444'}],
+        tags: [{text:'\uC99D\uAC10', color:'#10b981'}, {text:'Waterfall', color:'#ef4444'}],
         dataset: 'monthly_change', dataKey: 'rows',
         dims: ['org'], measures: [{col:'change_total', agg:'SUM'}, {col:'change_fast', agg:'SUM'}, {col:'change_slow', agg:'SUM'}],
-        chartType: 'bar', sort: {col:'change_total', dir:'desc'},
+        chartType: 'waterfall', sort: {col:'change_total', dir:'desc'},
         filter: function(row) { return row.category === '\uBBFC\uAC04' && row.org !== '\uBBFC\uAC04' && row.change_total !== 0; },
         limit: 20
     },
@@ -1228,10 +1234,10 @@ const GALLERY_PRESETS = [
         id: 5, icon: '\u{1F50B}', iconBg: 'rgba(6,182,212,0.15)',
         title: '\uAE09\uC18D \uCDA9\uC804\uB7C9 Top 15 \uC0AC\uC5C5\uC790',
         desc: '\uC6D4\uAC04 \uAE09\uC18D \uCDA9\uC804\uB7C9(kWh) \uAE30\uC900 \uC0C1\uC704 \uC0AC\uC5C5\uC790 \uC21C\uC704',
-        tags: [{text:'\uC0AC\uC5C5\uC790', color:'#06b6d4'}, {text:'Bar', color:'#3b82f6'}],
+        tags: [{text:'\uC0AC\uC5C5\uC790', color:'#06b6d4'}, {text:'Radar', color:'#f59e0b'}],
         dataset: 'operator_performance', dataKey: 'orgs', subKey: '\uAE09\uC18D',
-        dims: ['org'], measures: [{col:'kwh', agg:'SUM'}, {col:'count', agg:'SUM'}],
-        chartType: 'bar', sort: {col:'kwh', dir:'desc'},
+        dims: ['org'], measures: [{col:'kwh', agg:'SUM'}, {col:'count', agg:'SUM'}, {col:'chargers', agg:'SUM'}],
+        chartType: 'radar', sort: {col:'kwh', dir:'desc'},
         filter: function(row) { return row.kwh > 0; },
         limit: 15
     },
@@ -1249,20 +1255,20 @@ const GALLERY_PRESETS = [
         id: 7, icon: '\u{1F3C6}', iconBg: 'rgba(234,179,8,0.15)',
         title: '\uC778\uAE30 \uC804\uAE30\uCC28 \uBAA8\uB378 Top 20',
         desc: '2026\uB144 \uAC00\uC7A5 \uB9CE\uC774 \uB4F1\uB85D\uB41C \uC804\uAE30\uCC28 \uBAA8\uB378 \uC21C\uC704',
-        tags: [{text:'\uBAA8\uB378\uBCC4', color:'#eab308'}, {text:'Bar', color:'#3b82f6'}],
+        tags: [{text:'\uBAA8\uB378\uBCC4', color:'#eab308'}, {text:'Pictorial', color:'#8b5cf6'}],
         dataset: 'ev_registration', dataKey: 'models',
         dims: ['\uBAA8\uB378'], measures: [{col:'\uB4F1\uB85D\uC218', agg:'SUM'}],
-        chartType: 'bar', sort: {col:'\uB4F1\uB85D\uC218', dir:'desc'},
+        chartType: 'pictorial', sort: {col:'\uB4F1\uB85D\uC218', dir:'desc'},
         filter: null, limit: 20
     },
     {
         id: 8, icon: '\u{1F4B0}', iconBg: 'rgba(132,204,22,0.15)',
         title: '\uBCF4\uC870\uAE08 \uCDA9\uC804\uAE30 \uC9C0\uC5ED\uBCC4 \uD604\uD669',
         desc: '\uBCF4\uC870\uAE08\uC73C\uB85C \uC124\uCE58\uB41C \uCDA9\uC804\uAE30\uC758 \uC9C0\uC5ED\uBCC4 \uBD84\uD3EC (\uAE09\uC18D/\uC644\uC18D)',
-        tags: [{text:'\uBCF4\uC870\uAE08', color:'#84cc16'}, {text:'Stacked', color:'#10b981'}],
+        tags: [{text:'\uBCF4\uC870\uAE08', color:'#84cc16'}, {text:'Sankey', color:'#3b82f6'}],
         dataset: 'subsidy_yearly', dataKey: 'regions',
         dims: ['region'], measures: [{col:'\uAE09\uC18D', agg:'SUM'}, {col:'\uC644\uC18D', agg:'SUM'}],
-        chartType: 'bar', sort: null,
+        chartType: 'sankey', sort: null,
         filter: function(row) { return row.region !== '\uACC4'; },
         limit: 17
     },
@@ -1270,20 +1276,20 @@ const GALLERY_PRESETS = [
         id: 9, icon: '\u{1F4C8}', iconBg: 'rgba(99,102,241,0.15)',
         title: '\uC5F0\uB3C4\uBCC4 \uCDA9\uC804\uC2DC\uC124 \uAD6C\uCD95 \uCD94\uC774',
         desc: '2017~2026\uB144 \uAE09\uC18D/\uC644\uC18D \uCDA9\uC804\uC2DC\uC124 \uC5F0\uAC04 \uC2E0\uADDC \uC124\uCE58 \uCD94\uC774',
-        tags: [{text:'\uC5F0\uB3C4\uBCC4', color:'#6366f1'}, {text:'Line', color:'#3b82f6'}],
+        tags: [{text:'\uC5F0\uB3C4\uBCC4', color:'#6366f1'}, {text:'Stacked Area', color:'#10b981'}],
         dataset: 'yearly_construction', dataKey: null,
         dims: ['year'], measures: [{col:'\uAE09\uC18D', agg:'SUM'}, {col:'\uC644\uC18D', agg:'SUM'}],
-        chartType: 'line', sort: null, filter: null,
+        chartType: 'areastack', sort: null, filter: null,
         customRender: true
     },
     {
         id: 10, icon: '\u{1F511}', iconBg: 'rgba(239,68,68,0.15)',
         title: 'KPI \uD575\uC2EC \uC9C0\uD45C \uC804\uCCB4 \uC870\uD68C',
         desc: '\uB300\uC2DC\uBCF4\uB4DC KPI 8\uAC1C \uC9C0\uD45C\uC758 \uAC12, \uB2E8\uC704, \uC99D\uAC10 \uC815\uBCF4 \uC77C\uB78C\uD45C',
-        tags: [{text:'KPI', color:'#ef4444'}, {text:'Table', color:'#94a3b8'}],
+        tags: [{text:'KPI', color:'#ef4444'}, {text:'Gauge', color:'#f59e0b'}],
         dataset: 'kpi_summary', dataKey: null,
         dims: ['kpi'], measures: [{col:'value', agg:'SUM'}],
-        chartType: 'bar', sort: null, filter: null
+        chartType: 'gauge', sort: null, filter: null
     }
 ];
 
@@ -1302,6 +1308,283 @@ function renderGalleryCards() {
             '</div>' +
         '</div>';
     }).join('');
+}
+
+function renderGalleryChart(preset, rows, allCols) {
+    const el = document.getElementById('chart-olap-result');
+    if (!el) return;
+    if (!chartInited['chart-olap-result']) {
+        chartInited['chart-olap-result'] = true;
+        echarts.init(el, 'evstat-dark');
+    }
+    const ch = echarts.getInstanceByDom(el);
+    if (!ch) return;
+
+    const dims = preset.dims;
+    const mCols = preset.measures.map(m => m.col).filter(c => allCols.indexOf(c) !== -1);
+    const labels = rows.map(r => r[dims[0]] || '');
+
+    switch(preset.chartType) {
+        case 'map': {
+            const vals = rows.map(r => r[mCols[0]] || 0);
+            const maxVal = Math.max(...vals);
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                grid: {top:20, right:60, bottom:30, left:80},
+                yAxis: {type:'category', data:labels.slice().reverse(), axisLabel:{...AXIS_LABEL, fontSize:11}, axisLine:{lineStyle:GRID_DARK}},
+                xAxis: {type:'value', axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                visualMap: {show:false, min:0, max:maxVal, inRange:{color:['#1e3a5f','#2563eb','#60a5fa','#93c5fd']}},
+                series: mCols.map((col,i) => ({
+                    name: col, type:'bar', stack: i > 0 ? 'total' : undefined,
+                    data: rows.map(r => r[col] || 0).reverse(),
+                    itemStyle: i === 0 ? undefined : {color: PALETTE[i+1]},
+                    label: i === 0 ? {show:true, position:'right', fontSize:9, color:'#94a3b8', formatter:p=>fmt(p.value)} : undefined
+                }))
+            }, true);
+            break;
+        }
+
+        case 'barline': {
+            const bar1 = rows.map(r => r[mCols[0]] || 0);
+            const line1 = rows.map(r => r[mCols[1]] || 0);
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                legend: {data:[mCols[0], mCols[1]], textStyle:AXIS_LABEL, bottom:0},
+                grid: {top:40, right:60, bottom:40, left:60},
+                xAxis: {type:'category', data:labels, axisLabel:{...AXIS_LABEL, rotate:30, fontSize:10}, axisLine:{lineStyle:GRID_DARK}},
+                yAxis: [
+                    {type:'value', name:mCols[0], nameTextStyle:AXIS_LABEL, axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                    {type:'value', name:mCols[1], nameTextStyle:AXIS_LABEL, position:'right', axisLabel:AXIS_LABEL, splitLine:{show:false}}
+                ],
+                series: [
+                    {name:mCols[0], type:'bar', data:bar1, itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#3b82f6'},{offset:1,color:'#1e3a5f'}]}, borderRadius:[4,4,0,0]}},
+                    {name:mCols[1], type:'line', yAxisIndex:1, data:line1, itemStyle:{color:'#f59e0b'}, lineStyle:{width:3, type:'solid'}, symbol:'circle', symbolSize:8,
+                     label:{show:true, position:'top', fontSize:9, color:'#fbbf24', formatter:p=>p.value.toFixed(1)}}
+                ]
+            }, true);
+            break;
+        }
+
+        case 'sunburst': {
+            const facilityTypes = mCols.filter(c => c !== '\u5408\u8A08' && c !== '\uD569\uACC4');
+            const sunData = facilityTypes.map((f, i) => ({
+                name: f,
+                itemStyle: {color: PALETTE[i % PALETTE.length]},
+                children: rows.slice(0, 10).map(r => ({
+                    name: r[dims[0]],
+                    value: r[f] || 0
+                })).filter(c => c.value > 0)
+            })).filter(d => d.children.length > 0);
+
+            ch.setOption({
+                tooltip: {formatter: p => p.name + ': ' + fmt(p.value) + '\uAC1C\uC18C', ...TOOLTIP_DARK},
+                series: [{
+                    type: 'sunburst', data: sunData, radius: ['15%','90%'],
+                    label: {fontSize:9, color:'#e2e8f0', rotate:'radial'},
+                    itemStyle: {borderColor:'#0f172a', borderWidth:1.5},
+                    levels: [
+                        {},
+                        {r0:'15%', r:'45%', label:{fontSize:11, fontWeight:700}},
+                        {r0:'45%', r:'90%', label:{fontSize:8}}
+                    ]
+                }]
+            }, true);
+            break;
+        }
+
+        case 'waterfall': {
+            const vals = rows.map(r => r[mCols[0]] || 0);
+            let cumulative = 0;
+            const cumData = vals.map(v => { cumulative += v; return cumulative; });
+
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                legend: {data:['\uC99D\uAC10','\uB204\uC801'], textStyle:AXIS_LABEL, bottom:0},
+                grid: {top:30, right:40, bottom:50, left:60},
+                xAxis: {type:'category', data:labels, axisLabel:{...AXIS_LABEL, rotate:45, fontSize:8}, axisLine:{lineStyle:GRID_DARK}},
+                yAxis: {type:'value', axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                series: [
+                    {name:'\uC99D\uAC10', type:'bar', data:vals.map(v => ({
+                        value: v,
+                        itemStyle: {color: v >= 0 ? '#10b981' : '#ef4444', borderRadius: v >= 0 ? [4,4,0,0] : [0,0,4,4]}
+                    })), label:{show:true, position:'top', fontSize:8, color:'#94a3b8', formatter:p=>fmt(p.value)}},
+                    {name:'\uB204\uC801', type:'line', data:cumData, itemStyle:{color:'#f59e0b'}, lineStyle:{width:2, type:'dashed'}, symbol:'none'}
+                ]
+            }, true);
+            break;
+        }
+
+        case 'radar': {
+            const top5 = rows.slice(0, 5);
+            const indicators = mCols.map(col => {
+                const maxV = Math.max(...top5.map(r => r[col] || 0));
+                return {name: col, max: maxV * 1.2 || 100};
+            });
+
+            ch.setOption({
+                tooltip: {...TOOLTIP_DARK},
+                legend: {data: top5.map(r => r[dims[0]]), textStyle:AXIS_LABEL, bottom:0},
+                radar: {
+                    indicator: indicators,
+                    shape: 'polygon',
+                    axisName: {color:'#94a3b8', fontSize:10},
+                    splitArea: {areaStyle:{color:['rgba(30,41,59,0.3)','rgba(15,23,42,0.3)']}},
+                    splitLine: {lineStyle:{color:'#334155'}},
+                    axisLine: {lineStyle:{color:'#334155'}}
+                },
+                series: [{
+                    type: 'radar',
+                    data: top5.map((r, i) => ({
+                        name: r[dims[0]],
+                        value: mCols.map(col => r[col] || 0),
+                        symbol: 'circle', symbolSize: 4,
+                        itemStyle: {color: PALETTE[i]},
+                        areaStyle: {opacity: 0.15},
+                        lineStyle: {width: 2}
+                    }))
+                }]
+            }, true);
+            break;
+        }
+
+        case 'treemap': {
+            ch.setOption({
+                tooltip: {formatter:p=>p.name+': '+fmt(p.value), ...TOOLTIP_DARK},
+                series: [{
+                    type:'treemap', roam:false, width:'95%', height:'85%',
+                    label:{formatter:p=>p.name+'\n'+fmt(p.value), fontSize:11, color:'#e2e8f0'},
+                    breadcrumb:{show:false},
+                    data: rows.map((r,i) => ({
+                        name: r[dims[0]], value: r[mCols[0]] || 0,
+                        itemStyle:{color:PALETTE[i%PALETTE.length], borderColor:'#0f172a', borderWidth:2}
+                    }))
+                }]
+            }, true);
+            break;
+        }
+
+        case 'pictorial': {
+            const pData = rows.map(r => r[mCols[0]] || 0).reverse();
+            const pLabels = labels.slice().reverse();
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                grid: {top:10, right:80, bottom:30, left:200},
+                yAxis: {type:'category', data:pLabels, axisLabel:{...AXIS_LABEL, fontSize:9}, axisLine:{lineStyle:GRID_DARK}},
+                xAxis: {type:'value', axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                series: [{
+                    type:'pictorialBar',
+                    symbol: 'roundRect',
+                    symbolRepeat: true,
+                    symbolSize: [8, 14],
+                    symbolMargin: 2,
+                    data: pData.map((v,i) => ({value:v, itemStyle:{color:PALETTE[i%PALETTE.length]}})),
+                    label:{show:true, position:'right', fontSize:9, color:'#94a3b8', formatter:p=>fmt(p.value)}
+                }]
+            }, true);
+            break;
+        }
+
+        case 'sankey': {
+            const nodes = [
+                ...rows.map(r => ({name: r[dims[0]]})),
+                {name:'\uAE09\uC18D', itemStyle:{color:'#3b82f6'}},
+                {name:'\uC644\uC18D', itemStyle:{color:'#10b981'}}
+            ];
+            const links = [];
+            rows.forEach(r => {
+                const region = r[dims[0]];
+                mCols.forEach(col => {
+                    const val = r[col] || 0;
+                    if (val > 0) links.push({source: region, target: col, value: val});
+                });
+            });
+
+            ch.setOption({
+                tooltip: {trigger:'item', formatter:p => {
+                    if (p.dataType === 'edge') return p.data.source + ' \u2192 ' + p.data.target + ': ' + fmt(p.data.value) + '\uAE30';
+                    return p.name + ': ' + fmt(p.value) + '\uAE30';
+                }, ...TOOLTIP_DARK},
+                series: [{
+                    type: 'sankey',
+                    layout: 'none',
+                    emphasis: {focus:'adjacency'},
+                    nodeAlign: 'left',
+                    data: nodes,
+                    links: links,
+                    label: {color:'#e2e8f0', fontSize:10},
+                    lineStyle: {color:'gradient', opacity:0.4},
+                    itemStyle: {borderColor:'#0f172a', borderWidth:1}
+                }]
+            }, true);
+            break;
+        }
+
+        case 'areastack': {
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                legend: {data:mCols, textStyle:AXIS_LABEL, bottom:0},
+                grid: {top:30, right:20, bottom:40, left:60},
+                xAxis: {type:'category', data:labels, axisLabel:AXIS_LABEL, axisLine:{lineStyle:GRID_DARK}, boundaryGap:false},
+                yAxis: {type:'value', name:'\uAE30', nameTextStyle:AXIS_LABEL, axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                series: mCols.map((col, i) => ({
+                    name: col, type:'line', stack:'total',
+                    data: rows.map(r => r[col] || 0),
+                    areaStyle: {opacity:0.6, color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[
+                        {offset:0, color:PALETTE[i]+'cc'},
+                        {offset:1, color:PALETTE[i]+'11'}
+                    ]}},
+                    lineStyle: {width:2, color:PALETTE[i]},
+                    itemStyle: {color:PALETTE[i]},
+                    symbol:'circle', symbolSize:4, smooth:true
+                }))
+            }, true);
+            break;
+        }
+
+        case 'gauge': {
+            const kpiItems = rows.slice(0, 4);
+            const gaugeData = kpiItems.map((r, i) => {
+                const name = r[dims[0]] || r.kpi || 'KPI ' + i;
+                let value = r[mCols[0]] || r.value || 0;
+                let displayVal = value;
+                let maxVal = value * 1.5;
+                if (typeof value === 'string') { displayVal = 0; maxVal = 100; }
+                if (value > 1000000) { displayVal = value / 10000; maxVal = displayVal * 1.5; }
+                return {name: (name.length > 12 ? name.substring(0,12)+'...' : name), value: Math.round(displayVal), max: Math.round(maxVal)};
+            });
+
+            const gauges = gaugeData.map((g, i) => ({
+                type: 'gauge',
+                center: [(i % 2 === 0 ? '28%' : '72%'), (i < 2 ? '35%' : '75%')],
+                radius: '35%',
+                min: 0, max: g.max,
+                startAngle: 210, endAngle: -30,
+                progress: {show:true, width:12, itemStyle:{color:PALETTE[i]}},
+                axisLine: {lineStyle:{width:12, color:[[1,'#1e293b']]}},
+                axisTick: {show:false},
+                splitLine: {show:false},
+                axisLabel: {show:false},
+                pointer: {show:false},
+                title: {offsetCenter:[0,'75%'], fontSize:11, color:'#94a3b8', fontWeight:600},
+                detail: {offsetCenter:[0,'45%'], fontSize:18, fontWeight:800, color:PALETTE[i], formatter:v=>fmt(v)},
+                data: [{value:g.value, name:g.name}]
+            }));
+
+            ch.setOption({tooltip:{...TOOLTIP_DARK}, series:gauges}, true);
+            break;
+        }
+
+        default: {
+            ch.setOption({
+                tooltip:{trigger:'axis',...TOOLTIP_DARK},
+                grid:{top:30,right:20,bottom:60,left:80},
+                xAxis:{type:'category',data:labels,axisLabel:{...AXIS_LABEL,rotate:30}},
+                yAxis:{type:'value',axisLabel:{...AXIS_LABEL,formatter:v=>fmt(v)},splitLine:{lineStyle:{color:'#1e293b'}}},
+                series: mCols.map((col,i) => ({name:col, type:'bar', data:rows.map(r=>r[col]||0), itemStyle:{color:PALETTE[i%PALETTE.length],borderRadius:[4,4,0,0]}}))
+            }, true);
+        }
+    }
+    ch.resize();
 }
 
 function runGalleryPreset(preset) {
@@ -1416,9 +1699,9 @@ function runGalleryPreset(preset) {
         b.classList.toggle('active', b.getAttribute('data-chart-type') === preset.chartType);
     });
 
-    // Render chart
+    // Render chart using gallery-specific renderer
     document.getElementById('olap-viz-card').style.display = 'block';
-    renderOlapChart();
+    renderGalleryChart(preset, projected, availableCols);
 
     // Generate insight
     if (_olapState.lastDims.length > 0 && measureKeys.length > 0) {
@@ -1898,7 +2181,6 @@ function renderOlapChart() {
 
     const el = document.getElementById('chart-olap-result');
     if (!el) return;
-    // Force chart init since tab is now visible
     if (!chartInited['chart-olap-result']) {
         chartInited['chart-olap-result'] = true;
         echarts.init(el, 'evstat-dark');
@@ -1958,6 +2240,98 @@ function renderOlapChart() {
                 };
             })
         };
+    } else if (type === 'barline') {
+        const bar1 = chartData.map(r => r[measureKeys[0]] || 0);
+        const line1 = chartData.map(r => r[measureKeys[1]] || r[measureKeys[0]] || 0);
+        option = {
+            tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+            legend: {data:[measureKeys[0], measureKeys[1] || measureKeys[0]], textStyle:AXIS_LABEL, bottom:0},
+            grid: {top:40, right:60, bottom:40, left:60},
+            xAxis: {type:'category', data:categories, axisLabel:{...AXIS_LABEL, rotate:30, fontSize:10}, axisLine:{lineStyle:GRID_DARK}},
+            yAxis: [
+                {type:'value', name:measureKeys[0], nameTextStyle:AXIS_LABEL, axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                {type:'value', name:measureKeys[1]||'', nameTextStyle:AXIS_LABEL, position:'right', axisLabel:AXIS_LABEL, splitLine:{show:false}}
+            ],
+            series: [
+                {name:measureKeys[0], type:'bar', data:bar1, itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#3b82f6'},{offset:1,color:'#1e3a5f'}]}, borderRadius:[4,4,0,0]}},
+                {name:measureKeys[1]||measureKeys[0], type:'line', yAxisIndex:1, data:line1, itemStyle:{color:'#f59e0b'}, lineStyle:{width:3}, symbol:'circle', symbolSize:8}
+            ]
+        };
+    } else if (type === 'areastack') {
+        option = {
+            tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+            legend: {data:measureKeys, textStyle:AXIS_LABEL, bottom:0},
+            grid: {top:30, right:20, bottom:40, left:60},
+            xAxis: {type:'category', data:categories, axisLabel:AXIS_LABEL, axisLine:{lineStyle:GRID_DARK}, boundaryGap:false},
+            yAxis: {type:'value', axisLabel:{...AXIS_LABEL, formatter:v=>fmt(v)}, splitLine:{lineStyle:{color:'#1e293b'}}},
+            series: measureKeys.map((mk, i) => ({
+                name:mk, type:'line', stack:'total',
+                data:chartData.map(r => r[mk] || 0),
+                areaStyle:{opacity:0.6, color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:PALETTE[i]+'cc'},{offset:1,color:PALETTE[i]+'11'}]}},
+                lineStyle:{width:2, color:PALETTE[i]}, itemStyle:{color:PALETTE[i]},
+                symbol:'circle', symbolSize:4, smooth:true
+            }))
+        };
+    } else if (type === 'radar') {
+        const top5 = chartData.slice(0, 5);
+        const indicators = measureKeys.map(col => {
+            const maxV = Math.max(...top5.map(r => r[col] || 0));
+            return {name:col, max:maxV*1.2||100};
+        });
+        option = {
+            tooltip:{...TOOLTIP_DARK},
+            legend:{data:top5.map(r=>r[dimKey]), textStyle:AXIS_LABEL, bottom:0},
+            radar:{indicator:indicators, shape:'polygon', axisName:{color:'#94a3b8',fontSize:10},
+                splitArea:{areaStyle:{color:['rgba(30,41,59,0.3)','rgba(15,23,42,0.3)']}},
+                splitLine:{lineStyle:{color:'#334155'}}, axisLine:{lineStyle:{color:'#334155'}}},
+            series:[{type:'radar', data:top5.map((r,i)=>({
+                name:r[dimKey], value:measureKeys.map(col=>r[col]||0),
+                symbol:'circle', symbolSize:4, itemStyle:{color:PALETTE[i]},
+                areaStyle:{opacity:0.15}, lineStyle:{width:2}
+            }))}]
+        };
+    } else if (type === 'sankey') {
+        const nodes = [...chartData.map(r=>({name:r[dimKey]}))];
+        measureKeys.forEach(mk => nodes.push({name:mk, itemStyle:{color:PALETTE[nodes.length%PALETTE.length]}}));
+        const links = [];
+        chartData.forEach(r => { measureKeys.forEach(mk => { const v=r[mk]||0; if(v>0) links.push({source:r[dimKey],target:mk,value:v}); }); });
+        option = {
+            tooltip:{trigger:'item', formatter:p=>{if(p.dataType==='edge')return p.data.source+' \u2192 '+p.data.target+': '+fmt(p.data.value);return p.name+': '+fmt(p.value);}, ...TOOLTIP_DARK},
+            series:[{type:'sankey', layout:'none', emphasis:{focus:'adjacency'}, nodeAlign:'left',
+                data:nodes, links:links, label:{color:'#e2e8f0',fontSize:10},
+                lineStyle:{color:'gradient',opacity:0.4}, itemStyle:{borderColor:'#0f172a',borderWidth:1}}]
+        };
+    } else if (type === 'waterfall') {
+        const vals = chartData.map(r => r[measureKeys[0]] || 0);
+        let cum = 0; const cumData = vals.map(v=>{cum+=v;return cum;});
+        option = {
+            tooltip:{trigger:'axis',...TOOLTIP_DARK},
+            legend:{data:['\uC99D\uAC10','\uB204\uC801'],textStyle:AXIS_LABEL,bottom:0},
+            grid:{top:30,right:40,bottom:50,left:60},
+            xAxis:{type:'category',data:categories,axisLabel:{...AXIS_LABEL,rotate:45,fontSize:8},axisLine:{lineStyle:GRID_DARK}},
+            yAxis:{type:'value',axisLabel:{...AXIS_LABEL,formatter:v=>fmt(v)},splitLine:{lineStyle:{color:'#1e293b'}}},
+            series:[
+                {name:'\uC99D\uAC10',type:'bar',data:vals.map(v=>({value:v,itemStyle:{color:v>=0?'#10b981':'#ef4444',borderRadius:v>=0?[4,4,0,0]:[0,0,4,4]}})),label:{show:true,position:'top',fontSize:8,color:'#94a3b8',formatter:p=>fmt(p.value)}},
+                {name:'\uB204\uC801',type:'line',data:cumData,itemStyle:{color:'#f59e0b'},lineStyle:{width:2,type:'dashed'},symbol:'none'}
+            ]
+        };
+    } else if (type === 'gauge') {
+        const kpiItems = chartData.slice(0,4);
+        const gauges = kpiItems.map((r,i) => {
+            const name = r[dimKey] || 'KPI '+i;
+            let value = r[measureKeys[0]] || 0;
+            let displayVal = value, maxVal = value * 1.5;
+            if(typeof value==='string'){displayVal=0;maxVal=100;}
+            if(value>1000000){displayVal=value/10000;maxVal=displayVal*1.5;}
+            const dName = name.length>12?name.substring(0,12)+'...':name;
+            return {type:'gauge',center:[(i%2===0?'28%':'72%'),(i<2?'35%':'75%')],radius:'35%',min:0,max:Math.round(maxVal),
+                startAngle:210,endAngle:-30,progress:{show:true,width:12,itemStyle:{color:PALETTE[i]}},
+                axisLine:{lineStyle:{width:12,color:[[1,'#1e293b']]}},axisTick:{show:false},splitLine:{show:false},axisLabel:{show:false},pointer:{show:false},
+                title:{offsetCenter:[0,'75%'],fontSize:11,color:'#94a3b8',fontWeight:600},
+                detail:{offsetCenter:[0,'45%'],fontSize:18,fontWeight:800,color:PALETTE[i],formatter:v=>fmt(v)},
+                data:[{value:Math.round(displayVal),name:dName}]};
+        });
+        option = {tooltip:{...TOOLTIP_DARK}, series:gauges};
     } else {
         // Bar (default)
         option = {
