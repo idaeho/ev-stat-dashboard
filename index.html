@@ -587,7 +587,7 @@ body{font-family:'Pretendard',-apple-system,'Noto Sans KR',sans-serif;background
     <!-- ===== RIGHT: OLAP Gallery Sidebar ===== -->
     <div class="olap-gallery">
       <div class="olap-gallery-header">
-        &#x1f3a8; OLAP 갤러리 <span class="count">10개 예시</span>
+        &#x1f3a8; OLAP 갤러리 <span class="count">13개 예시</span>
       </div>
       <div id="gallery-cards"></div>
     </div>
@@ -1290,6 +1290,33 @@ const GALLERY_PRESETS = [
         dataset: 'kpi_summary', dataKey: null,
         dims: ['kpi'], measures: [{col:'value', agg:'SUM'}],
         chartType: 'gauge', sort: null, filter: null
+    },
+    {
+        id: 11, icon: '📄', iconBg: 'rgba(220,38,38,0.15)',
+        title: '[붙임2] 충전시설 구축실적 (HWPX)',
+        desc: '한글 보고서 원본 — 연도별 급속/완속 이용가능 구축실적 + 공개/비공개 전체 현황',
+        tags: [{text:'HWPX', color:'#dc2626'}, {text:'Bar+Area', color:'#3b82f6'}, {text:'붙임2', color:'#f59e0b'}],
+        dataset: 'hwpx_golden_attach2', dataKey: null,
+        dims: ['year'], measures: [{col:'급속', agg:'SUM'}, {col:'완속', agg:'SUM'}],
+        chartType: 'hwpx_attach2', sort: null, filter: null
+    },
+    {
+        id: 12, icon: '📄', iconBg: 'rgba(16,185,129,0.15)',
+        title: '[붙임6] 충전사업자 실적 현황 (HWPX)',
+        desc: '한글 보고서 원본 — 충전실적 有/無 사업자수·충전기수·충전량 급속/완속 비교',
+        tags: [{text:'HWPX', color:'#dc2626'}, {text:'Grouped Bar', color:'#10b981'}, {text:'붙임6', color:'#8b5cf6'}],
+        dataset: 'hwpx_golden_attach6', dataKey: null,
+        dims: ['구분'], measures: [{col:'사업자수', agg:'SUM'}, {col:'충전기수', agg:'SUM'}],
+        chartType: 'hwpx_attach6', sort: null, filter: null
+    },
+    {
+        id: 13, icon: '📄', iconBg: 'rgba(99,102,241,0.15)',
+        title: '[붙임9] 시도별 전기차·충전기 보급 (HWPX)',
+        desc: '한글 보고서 원본 — 17시도 전기차 등록·충전기 보급·급속(환경부/민간)·보급비 현황',
+        tags: [{text:'HWPX', color:'#dc2626'}, {text:'Multi-Bar', color:'#6366f1'}, {text:'붙임9', color:'#06b6d4'}],
+        dataset: 'hwpx_golden_attach9', dataKey: 'regions',
+        dims: ['region'], measures: [{col:'전기차', agg:'SUM'}, {col:'충전기', agg:'SUM'}, {col:'보급비', agg:'SUM'}],
+        chartType: 'hwpx_attach9', sort: null, filter: null
     }
 ];
 
@@ -1574,6 +1601,82 @@ function renderGalleryChart(preset, rows, allCols) {
             break;
         }
 
+        case 'hwpx_attach2': {
+            // 붙임2: 연도별 급속/완속 구축실적 + 누적 라인 + 공개비공개 파이
+            var d2 = D.hwpx_golden_attach2;
+            if (!d2) break;
+            var yrs = d2.연도별_이용가능.years;
+            var fast = d2.연도별_이용가능.급속;
+            var slow = d2.연도별_이용가능.완속;
+            var cumFast = [], cumSlow = [], sf = 0, ss = 0;
+            for (var i = 0; i < fast.length; i++) { sf += fast[i]; ss += slow[i]; cumFast.push(sf); cumSlow.push(ss); }
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                legend: {data:['급속(신규)','완속(신규)','급속(누적)','완속(누적)'], textStyle:AXIS_LABEL, bottom:0},
+                grid: {top:40, right:60, bottom:50, left:60},
+                xAxis: {type:'category', data:yrs, axisLabel:AXIS_LABEL, axisLine:{lineStyle:GRID_DARK}},
+                yAxis: [
+                    {type:'value', name:'신규(기)', nameTextStyle:AXIS_LABEL, axisLabel:{...AXIS_LABEL, formatter:function(v){return fmt(v)}}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                    {type:'value', name:'누적(기)', nameTextStyle:AXIS_LABEL, position:'right', axisLabel:{...AXIS_LABEL, formatter:function(v){return fmt(v)}}, splitLine:{show:false}}
+                ],
+                series: [
+                    {name:'급속(신규)', type:'bar', stack:'new', data:fast, itemStyle:{color:'#3b82f6', borderRadius:[4,4,0,0]}},
+                    {name:'완속(신규)', type:'bar', stack:'new', data:slow, itemStyle:{color:'#10b981', borderRadius:[4,4,0,0]}},
+                    {name:'급속(누적)', type:'line', yAxisIndex:1, data:cumFast, itemStyle:{color:'#f59e0b'}, lineStyle:{width:2}, symbol:'circle', symbolSize:4},
+                    {name:'완속(누적)', type:'line', yAxisIndex:1, data:cumSlow, itemStyle:{color:'#ec4899'}, lineStyle:{width:2, type:'dashed'}, symbol:'circle', symbolSize:4}
+                ]
+            }, true);
+            break;
+        }
+
+        case 'hwpx_attach6': {
+            // 붙임6: 충전실적 有/無 사업자수·충전기수·충전량 비교
+            var d6 = D.hwpx_golden_attach6;
+            if (!d6) break;
+            var cats = ['계','급속','완속'];
+            var hasData = d6['충전실적有'], noData = d6['충전실적無'];
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                legend: {data:['실적有 사업자','실적無 사업자','실적有 충전기','실적無 충전기'], textStyle:AXIS_LABEL, bottom:0},
+                grid: {top:40, right:20, bottom:50, left:60},
+                xAxis: {type:'category', data:cats, axisLabel:{...AXIS_LABEL, fontSize:13}, axisLine:{lineStyle:GRID_DARK}},
+                yAxis: {type:'value', axisLabel:{...AXIS_LABEL, formatter:function(v){return fmt(v)}}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                series: [
+                    {name:'실적有 사업자', type:'bar', barWidth:'15%', data:cats.map(function(c){return hasData[c].사업자수}), itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#10b981'},{offset:1,color:'#064e3b'}]}, borderRadius:[4,4,0,0]}},
+                    {name:'실적無 사업자', type:'bar', barWidth:'15%', data:cats.map(function(c){return noData[c].사업자수}), itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#ef4444'},{offset:1,color:'#7f1d1d'}]}, borderRadius:[4,4,0,0]}},
+                    {name:'실적有 충전기', type:'bar', barWidth:'15%', data:cats.map(function(c){return hasData[c].충전기수}), itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#3b82f6'},{offset:1,color:'#1e3a5f'}]}, borderRadius:[4,4,0,0]}},
+                    {name:'실적無 충전기', type:'bar', barWidth:'15%', data:cats.map(function(c){return noData[c].충전기수}), itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#f59e0b'},{offset:1,color:'#78350f'}]}, borderRadius:[4,4,0,0]}}
+                ]
+            }, true);
+            break;
+        }
+
+        case 'hwpx_attach9': {
+            // 붙임9: 17시도 전기차/충전기/보급비 멀티 바+라인
+            var d9 = D.hwpx_golden_attach9;
+            if (!d9 || !d9.regions) break;
+            var regs = d9.regions;
+            ch.setOption({
+                tooltip: {trigger:'axis', ...TOOLTIP_DARK},
+                legend: {data:['전기차','충전기','급속','완속','보급비'], textStyle:AXIS_LABEL, bottom:0},
+                grid: {top:40, right:60, bottom:50, left:60},
+                xAxis: {type:'category', data:regs.map(function(r){return r.region}), axisLabel:{...AXIS_LABEL, rotate:30, fontSize:10}, axisLine:{lineStyle:GRID_DARK}},
+                yAxis: [
+                    {type:'value', name:'대/기', nameTextStyle:AXIS_LABEL, axisLabel:{...AXIS_LABEL, formatter:function(v){return v>=10000?(v/10000).toFixed(0)+'만':fmt(v)}}, splitLine:{lineStyle:{color:'#1e293b'}}},
+                    {type:'value', name:'보급비', nameTextStyle:AXIS_LABEL, position:'right', min:0, max:8, axisLabel:AXIS_LABEL, splitLine:{show:false}}
+                ],
+                series: [
+                    {name:'전기차', type:'bar', stack:'a', data:regs.map(function(r){return r['전기차']}), itemStyle:{color:'rgba(139,92,246,0.7)', borderRadius:[0,0,0,0]}},
+                    {name:'충전기', type:'bar', stack:'b', data:regs.map(function(r){return r['충전기']}), itemStyle:{color:'rgba(59,130,246,0.7)'}},
+                    {name:'급속', type:'bar', stack:'c', data:regs.map(function(r){return r['급속']}), itemStyle:{color:'rgba(6,182,212,0.8)', borderRadius:[4,4,0,0]}},
+                    {name:'완속', type:'bar', stack:'c', data:regs.map(function(r){return r['완속']}), itemStyle:{color:'rgba(16,185,129,0.5)'}},
+                    {name:'보급비', type:'line', yAxisIndex:1, data:regs.map(function(r){return r['보급비']}), itemStyle:{color:'#ef4444'}, lineStyle:{width:3}, symbol:'circle', symbolSize:8,
+                     label:{show:true, position:'top', fontSize:9, color:'#f87171', formatter:function(p){return p.value.toFixed(1)}}}
+                ]
+            }, true);
+            break;
+        }
+
         default: {
             ch.setOption({
                 tooltip:{trigger:'axis',...TOOLTIP_DARK},
@@ -1609,12 +1712,23 @@ function runGalleryPreset(preset) {
     } else if (preset.dataset === 'yearly_construction') {
         rows = (data.years || []).map(function(y, i) { return {year: y, '\uAE09\uC18D': data['\uAE09\uC18D'][i], '\uC644\uC18D': data['\uC644\uC18D'][i]}; });
     } else if (preset.dataset === 'kpi_summary') {
-        // kpi_summary is typically an object with key-value pairs
-        if (Array.isArray(data)) {
-            rows = data;
-        } else {
-            rows = Object.keys(data).map(function(k) { return {kpi: k, value: typeof data[k] === 'object' ? JSON.stringify(data[k]) : data[k]}; });
-        }
+        if (Array.isArray(data)) { rows = data; }
+        else { rows = Object.keys(data).map(function(k) { return {kpi: k, value: typeof data[k] === 'object' ? JSON.stringify(data[k]) : data[k]}; }); }
+    } else if (preset.dataset === 'hwpx_golden_attach2') {
+        // 붙임2: 연도별 이용가능 데이터를 행으로 변환
+        var yrs = data.연도별_이용가능.years || [];
+        rows = yrs.map(function(y, i) {
+            return {year: y, '급속': data.연도별_이용가능['급속'][i], '완속': data.연도별_이용가능['완속'][i],
+                    '합계': data.연도별_이용가능['급속'][i] + data.연도별_이용가능['완속'][i]};
+        });
+    } else if (preset.dataset === 'hwpx_golden_attach6') {
+        // 붙임6: 실적 有/無를 행으로 변환
+        var cats = ['계','급속','완속'];
+        rows = [];
+        cats.forEach(function(c) {
+            rows.push({구분: c + ' (실적有)', 사업자수: data['충전실적有'][c].사업자수, 충전기수: data['충전실적有'][c].충전기수, 충전량: data['충전실적有'][c].충전량_kWh || 0});
+            rows.push({구분: c + ' (실적無)', 사업자수: data['충전실적無'][c].사업자수, 충전기수: data['충전실적無'][c].충전기수, 충전량: 0});
+        });
     } else {
         var vals = Object.values(data);
         rows = vals.flat ? vals.flat() : [].concat.apply([], vals);
